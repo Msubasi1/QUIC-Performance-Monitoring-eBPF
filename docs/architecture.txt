@@ -1,0 +1,80 @@
+QUIC eBPF Monitoring Architecture and Data Flow
+================================================
+
+How the tools work together:
+
+Mininet (sanal ağ) 
+    └─> QUIC client (quiche)  ←─ trafik ─→  QUIC server (quiche)
+                ↓
+         Kernel (UDP socket)
+                ↓
+         eBPF probes (senin kodun - metrik toplama)
+                ↓
+         eBPF maps (veriler burada saklanır)
+                ↓
+         User-space tool (verileri dışarı aktar, analiz et)
+
+
+Detailed Explanation:
+---------------------
+
+1. Mininet (Network Simulation)
+   - Creates virtual network topologies
+   - Simulates various network conditions:
+     * Packet loss (e.g., 5%, 10%, 20%)
+     * Latency (e.g., 50ms, 100ms, 200ms)
+     * Bandwidth limits (e.g., 10Mbps)
+     * Bursty packet loss scenarios
+
+2. QUIC Client & Server (quiche or MsQuic)
+   - User-space QUIC protocol implementations
+   - Generate real QUIC traffic between client and server
+   - Examples: file transfers, video streaming simulation
+   - QUIC traffic flows as UDP packets through the kernel
+
+3. Kernel (UDP Socket Layer)
+   - QUIC uses UDP as underlying transport
+   - All QUIC packets pass through kernel's UDP socket layer
+   - This is where eBPF probes can intercept and observe
+
+4. eBPF Probes (Your Code)
+   - Attach to kernel functions related to UDP sockets
+   - Monitor events: packet send/receive, socket state changes
+   - Collect metrics: timestamps, packet sizes, connection info
+   - Minimal performance overhead
+
+5. eBPF Maps (Data Storage)
+   - Kernel-space data structures
+   - Store collected metrics temporarily
+   - Accessible from both kernel and user-space
+
+6. User-space Analysis Tool
+   - Reads data from eBPF maps
+   - Exports to files (CSV, JSON, etc.)
+   - Performs analysis and visualization
+   - Identifies optimization opportunities
+
+
+Key Metrics to Collect:
+-----------------------
+- Handshake latency (connection setup time)
+- Round-trip time (RTT)
+- Packet retransmission rate
+- Connection state transitions
+- Throughput measurements
+- CPU utilization
+
+
+
+Mininet (virtual network) 
+    └─> QUIC client (quiche)  ←─ traffic ─→  QUIC server (quiche)
+                ↓
+         Kernel (UDP socket)
+                ↓
+         eBPF probes (metric collection)
+                ↓
+         eBPF maps (data storage)
+                ↓
+         User-space tool (export & analysis)
+
+

@@ -1,0 +1,9 @@
+# eBPF / BCC bindings
+# Note: bcc Python bindings are installed via the system package python3-bpfcc on Ubuntu,
+# not via pip. Install with:
+#   sudo apt-get install bpfcc-tools python3-bpfcc linux-headers-$(uname -r)
+
+# Data handling and visualization (user-space analysis layer)
+pandas>=1.5
+numpy>=1.23
+matplotlib>=3.6
